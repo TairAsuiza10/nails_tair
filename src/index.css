@@ -6,14 +6,18 @@
   :root {
     color-scheme: light;
 
-    /* Modern Blush · espejo de los tokens de tailwind.config.js para CSS puro */
+    /* Modern Blush — espejo de los tokens de tailwind.config.js para CSS puro */
     --glowly-porcelain: #fff7f8;
     --glowly-nude: #f4dde5;
     --glowly-blush: #e6a8be;
     --glowly-berry: #c66d91;
     --glowly-plum: #633b53;
     --glowly-plum-deep: #4e2d41;
-    --glowly-plum-soft: #7a5a6c;
+    --glowly-plum-soft: #6f5364;
+    --glowly-ink-muted: #7f6273;
+    --glowly-line: #ecdee2;
+    --glowly-surface: #ffffff;
+    --glowly-surface-muted: #fbf2f5;
   }
 
   html,
@@ -29,6 +33,7 @@
   body {
     @apply bg-canvas font-sans text-ink antialiased;
     text-rendering: optimizeLegibility;
+    overflow: hidden;
   }
 
   /* Foco visible siempre, con el rosa berry de la identidad */
@@ -96,9 +101,9 @@
 
   /* Contenedor translúcido nivel 2 (barras flotantes) */
   .glass-panel {
-    background: rgba(255, 247, 248, 0.88);
-    backdrop-filter: blur(12px) saturate(140%);
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    background: rgba(255, 247, 248, 0.86);
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
   }
 
   .no-scrollbar {
@@ -108,6 +113,28 @@
 
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+
+  /* Scroll discreto para el panel de resultados */
+  .scroll-fino {
+    scrollbar-width: thin;
+    scrollbar-color: var(--glowly-nude) transparent;
+  }
+
+  .scroll-fino::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .scroll-fino::-webkit-scrollbar-thumb {
+    background: var(--glowly-nude);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  .scroll-fino::-webkit-scrollbar-thumb:hover {
+    background: var(--glowly-blush);
+    background-clip: content-box;
   }
 }
 
@@ -119,5 +146,14 @@
 
   .text-balance {
     text-wrap: balance;
+  }
+
+  /* Respeta el área segura inferior de iOS en la hoja móvil */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .mb-safe {
+    margin-bottom: env(safe-area-inset-bottom, 0px);
   }
 }

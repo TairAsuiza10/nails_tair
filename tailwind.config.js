@@ -5,17 +5,49 @@ export default {
   theme: {
     extend: {
       colors: {
-        /* ---- Identidad GLOWLY · Modern Blush ---- */
-        porcelain: '#FFF7F8', // fondo principal
-        nude: '#F4DDE5', // fondos secundarios
-        blush: '#E6A8BE', // detalles y elementos visuales
-        berry: '#C66D91', // acentos y acciones
-        plum: '#633B53', // textos, isotipo y elementos principales
+        /* ---- Identidad GLOWLY · Modern Blush ---------------------------- */
+        porcelain: '#FFF7F8',
+        nude: '#F4DDE5',
+        blush: '#E6A8BE',
+        berry: '#C66D91',
+        plum: '#633B53',
 
-        /* Alias del sistema anterior: ya apuntan a Modern Blush */
+        /* ---- Tokens semánticos ------------------------------------------ */
+        canvas: '#FFF7F8', // Background
+        surface: '#FFFFFF', // Surface
+        'surface-muted': '#FBF2F5', // Surface muted
+        'surface-sunken': '#F6E7ED', // Superficie hundida (chips, thumbs)
+        line: '#ECDAE2', // Border
+        'line-strong': '#D9BCCB', // Border de controles
+
+        ink: '#633B53', // Text primary
+        'ink-soft': '#6F5364', // Text secondary
+        'ink-muted': '#7F6273', // Metadatos (5.1:1 sobre Porcelana)
+
+        primary: {
+          DEFAULT: '#633B53',
+          hover: '#4E2D41',
+          soft: '#F4DDE5',
+          foreground: '#FFF7F8',
+        },
+        accent: {
+          DEFAULT: '#C66D91',
+          soft: '#F7E5EC',
+          strong: '#B4587D',
+        },
+        selected: '#F7E8EE',
+        focus: '#C66D91',
+        disabled: '#EFE2E7',
+
+        success: '#3F6B52',
+        warning: '#8A5A1E',
+        danger: '#A33B4E',
+        'danger-soft': '#F9E6E9',
+
+        /* ---- Alias heredados (compatibilidad con clases existentes) ----- */
         wine: {
           DEFAULT: '#633B53',
-          deep: '#4E2D41', // ciruela oscurecida para hover (uso funcional)
+          deep: '#4E2D41',
           soft: '#F4DDE5',
         },
         rose: {
@@ -23,94 +55,55 @@ export default {
           soft: '#F4DDE5',
           wash: '#FFF7F8',
         },
-        canvas: '#FFF7F8',
         neutral: '#F4DDE5',
-        ink: '#633B53',
-        emerald: {
-          DEFAULT: '#3F6B52', // solo estados abierto / verificado (uso funcional)
-        },
+        emerald: '#3F6B52',
+        error: '#A33B4E',
+        'error-container': '#F9E6E9',
+        'on-error-container': '#6E2432',
+        'on-primary': '#FFF7F8',
+        'on-surface': '#633B53',
+        'on-surface-variant': '#6F5364',
+        outline: '#7F6273',
+        'outline-variant': '#ECDAE2',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#FBF2F5',
+        'surface-container': '#F6E7ED',
+        'surface-container-high': '#F1DCE5',
+        'surface-container-highest': '#EBD3DE',
         map: {
           ground: '#FFF7F8',
           road: '#F4DDE5',
           water: '#E9DCE3',
         },
-
-        /* ---- Superficies: tintes de Porcelana y Rosa nude ---- */
-        background: '#FFF7F8',
-        'on-background': '#633B53',
-        surface: '#FFF7F8',
-        'surface-dim': '#EFD8E1',
-        'surface-bright': '#FFF7F8',
-        'surface-container-lowest': '#FFFCFD',
-        'surface-container-low': '#FDF3F6',
-        'surface-container': '#F9E9EE',
-        'surface-container-high': '#F4DDE5',
-        'surface-container-highest': '#EFD2DD',
-        'surface-variant': '#F4DDE5',
-        'surface-tint': '#C66D91',
-        'on-surface': '#633B53',
-        'on-surface-variant': '#7A5A6C',
-        'inverse-surface': '#633B53',
-        'inverse-on-surface': '#FFF7F8',
-        outline: '#8A6577',
-        'outline-variant': '#E9CFD8',
-        primary: '#633B53',
-        'on-primary': '#FFF7F8',
-        'primary-container': '#E6A8BE',
-        'on-primary-container': '#633B53',
-        'primary-fixed': '#F4DDE5',
-        'primary-fixed-dim': '#E6A8BE',
-        'on-primary-fixed': '#633B53',
-        'on-primary-fixed-variant': '#4E2D41',
-        'inverse-primary': '#E6A8BE',
-        secondary: '#C66D91',
-        'on-secondary': '#FFF7F8',
-        'secondary-container': '#F4DDE5',
-        'on-secondary-container': '#633B53',
-        'secondary-fixed': '#F4DDE5',
-        'secondary-fixed-dim': '#E6A8BE',
-        'on-secondary-fixed': '#633B53',
-        'on-secondary-fixed-variant': '#4E2D41',
-        tertiary: '#3F6B52',
-        'on-tertiary': '#FFF7F8',
-        'tertiary-container': '#DCEBE1',
-        'on-tertiary-container': '#24402F',
-        'tertiary-fixed': '#DCEBE1',
-        'tertiary-fixed-dim': '#B9D4C3',
-        'on-tertiary-fixed': '#1B3223',
-        'on-tertiary-fixed-variant': '#2F523C',
-        error: '#A33B4E',
-        'on-error': '#FFF7F8',
-        'error-container': '#F9E3E6',
-        'on-error-container': '#6E2432',
       },
 
       fontFamily: {
-        display: ['"Playfair Display"', 'Georgia', 'serif'],
-        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['Manrope', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        display: ['"DM Serif Display"', 'Georgia', 'serif'],
       },
 
       fontSize: {
-        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.02em', fontWeight: '600' }],
-        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.01em', fontWeight: '600' }],
-        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.01em', fontWeight: '600' }],
-        'headline-md': ['22px', { lineHeight: '30px', fontWeight: '500' }],
-        'headline-sm': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'display-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-md': ['26px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'headline-lg': ['22px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'headline-sm': ['17px', { lineHeight: '24px', fontWeight: '700' }],
         'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
-        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
-        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
-        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.02em', fontWeight: '600' }],
-        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '600' }],
-        'label-sm': ['10px', { lineHeight: '14px', letterSpacing: '0.04em', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '15px', letterSpacing: '0.04em', fontWeight: '700' }],
       },
 
-      /* DESIGN.md: sm 4 · DEFAULT 8 · md 12 · lg 16 · xl 24 · full */
       borderRadius: {
         sm: '0.25rem',
         DEFAULT: '0.5rem',
-        md: '0.75rem',
-        lg: '1rem',
-        xl: '1.5rem',
+        md: '0.625rem',
+        lg: '0.75rem',
+        xl: '0.875rem',
+        '2xl': '1.125rem',
+        '3xl': '1.5rem',
         full: '9999px',
       },
 
@@ -127,19 +120,16 @@ export default {
       },
 
       maxWidth: {
-        sidebar: '460px',
-        'sidebar-min': '400px',
+        sidebar: '480px',
+        'sidebar-min': '380px',
       },
 
       boxShadow: {
-        /* Nivel 1 — tarjetas en lista */
-        e1: '0px 2px 8px rgba(99, 59, 83, 0.05)',
-        /* Nivel 2 — barras flotantes, búsqueda, FAB */
-        e2: '0px 4px 20px rgba(99, 59, 83, 0.10)',
-        /* Nivel 3 — pines del mapa y hoja destacada */
-        e3: '0px 12px 32px rgba(198, 109, 145, 0.18)',
-        /* Nivel 4 — modales y lightbox */
-        e4: '0px 24px 48px rgba(99, 59, 83, 0.22)',
+        e1: '0 1px 2px rgba(99, 59, 83, 0.04), 0 1px 3px rgba(99, 59, 83, 0.05)',
+        e2: '0 4px 16px rgba(99, 59, 83, 0.08)',
+        e3: '0 12px 32px rgba(99, 59, 83, 0.12)',
+        e4: '0 24px 56px rgba(99, 59, 83, 0.18)',
+        focus: '0 0 0 4px rgba(198, 109, 145, 0.16)',
       },
 
       backdropBlur: {
@@ -152,16 +142,16 @@ export default {
 
       keyframes: {
         'pin-pop': {
-          '0%': { transform: 'translateY(4px) scale(0.92)', opacity: '0' },
+          '0%': { transform: 'translateY(3px) scale(0.94)', opacity: '0' },
           '100%': { transform: 'translateY(0) scale(1)', opacity: '1' },
         },
         'halo-pulse': {
-          '0%': { transform: 'scale(0.9)', opacity: '0.55' },
-          '70%': { transform: 'scale(1.6)', opacity: '0' },
-          '100%': { transform: 'scale(1.6)', opacity: '0' },
+          '0%': { transform: 'scale(0.9)', opacity: '0.5' },
+          '70%': { transform: 'scale(1.55)', opacity: '0' },
+          '100%': { transform: 'scale(1.55)', opacity: '0' },
         },
         'sheet-up': {
-          '0%': { transform: 'translateY(12px)', opacity: '0' },
+          '0%': { transform: 'translateY(10px)', opacity: '0' },
           '100%': { transform: 'translateY(0)', opacity: '1' },
         },
         shimmer: {
@@ -170,9 +160,9 @@ export default {
       },
 
       animation: {
-        'pin-pop': 'pin-pop 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both',
+        'pin-pop': 'pin-pop 200ms cubic-bezier(0.22, 0.61, 0.36, 1) both',
         'halo-pulse': 'halo-pulse 2.4s cubic-bezier(0.22, 0.61, 0.36, 1) infinite',
-        'sheet-up': 'sheet-up 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both',
+        'sheet-up': 'sheet-up 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both',
         shimmer: 'shimmer 1.6s infinite',
       },
     },

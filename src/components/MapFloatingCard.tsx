@@ -1,7 +1,7 @@
 import { Icon } from '@/components/Icon';
 import { estadoLegible, evaluarHorario, type AhoraLima } from '@/lib/horario';
 import { enlaceRuta, formatoPrecio } from '@/lib/format';
-import { precioDesde } from '@/lib/mappers';
+import { enlaceContacto, precioDesde } from '@/lib/mappers';
 import type { Salon } from '@/types/domain';
 
 type MapFloatingCardProps = {
@@ -14,64 +14,107 @@ type MapFloatingCardProps = {
 export function MapFloatingCard({ salon, ahora, onCerrar, onVerDetalles }: MapFloatingCardProps) {
   const precio = precioDesde(salon);
   const estado = estadoLegible(evaluarHorario(salon.listedHours, ahora));
-
-  const tono =
-    estado.tono === 'abierto'
-      ? 'bg-emerald/10 text-emerald'
-      : estado.tono === 'cerrado'
-        ? 'bg-surface-container text-on-surface-variant'
-        : 'bg-surface-container text-on-surface-variant';
+  const contacto = enlaceContacto(salon);
+  const servicios = salon.services.slice(0, 2);
 
   return (
-    <div className="animate-sheet-up absolute bottom-4 left-4 z-[1000] w-[min(340px,calc(100%-2rem))] rounded-xl border border-wine-soft bg-surface-container-lowest/95 p-3.5 shadow-e3 backdrop-blur">
+    <div
+      role="region"
+      aria-label={`Vista previa de ${salon.name}`}
+      className="animate-sheet-up absolute bottom-[124px] left-3 right-3 z-[1150] rounded-2xl border border-line bg-surface/95 p-3.5 shadow-e3 backdrop-blur md:bottom-4 md:left-4 md:right-auto md:w-[336px]"
+    >
       <div className="flex items-start justify-between gap-2">
-        <span className="rounded-full bg-wine-soft/70 px-2 py-0.5 text-label-sm uppercase tracking-[0.06em] text-wine">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.08em] text-ink-soft">
+          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-berry" />
           En el mapa
         </span>
         <button
           type="button"
           onClick={onCerrar}
-          className="flex h-7 w-7 items-center justify-center rounded-full text-outline transition-colors hover:bg-surface-container hover:text-on-surface"
-          aria-label="Cerrar tarjeta del salón"
+          className="-mr-1 -mt-1 flex h-11 w-11 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink md:h-8 md:w-8"
+          aria-label="Cerrar vista previa del establecimiento"
         >
-          <Icon name="close" size={16} />
+          <Icon name="close" size={17} />
         </button>
       </div>
 
-      <h3 className="mt-1.5 truncate text-[15px] font-bold text-on-surface">{salon.name}</h3>
-      <p className="mt-0.5 flex items-center gap-1 truncate text-body-sm text-on-surface-variant">
-        <Icon name="location_on" size={14} className="shrink-0 text-wine" />
+      <h3 className="mt-1.5 line-clamp-2 text-[15.5px] font-bold leading-snug tracking-[-0.01em] text-ink">
+        {salon.name}
+      </h3>
+      <p className="mt-0.5 flex items-center gap-1 text-body-sm text-ink-soft">
+        <Icon name="location_on" size={14} className="shrink-0 text-ink-muted" />
         <span className="truncate">
           {[salon.address, salon.area].filter(Boolean).join(' · ') || 'Ubicación referencial'}
         </span>
       </p>
 
-      <div className="mt-2 flex items-center justify-between gap-2">
-        <span className={`text-label-md ${precio !== null ? 'font-bold text-wine' : 'italic text-on-surface-variant'}`}>
-          {precio !== null ? `Desde ${formatoPrecio(precio)}` : 'Precio a consultar'}
-        </span>
-        <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${tono}`}>{estado.etiqueta}</span>
-      </div>
-
-      {estado.detalle && <p className="mt-0.5 text-right text-[11px] text-on-surface-variant">{estado.detalle}</p>}
-
-      {salon.locationPrecision === 'referencia_de_directorio' && (
-        <p className="mt-1 text-[11px] text-on-surface-variant">Ubicación referencial del directorio.</p>
+      {servicios.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {servicios.map((servicio) => (
+            <span
+              key={servicio.name}
+              className="max-w-full truncate rounded-md bg-surface-muted px-2 py-[3px] text-[11px] font-medium text-ink-soft ring-1 ring-inset ring-line/70"
+            >
+              {servicio.name}
+            </span>
+          ))}
+        </div>
       )}
 
-      <div className="mt-3 flex items-center gap-2 border-t border-wine-soft/70 pt-2.5">
+      <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-line/80 pt-2.5">
+        <span className={`text-label-md ${precio !== null ? 'font-bold text-ink' : 'italic text-ink-muted'}`}>
+          {precio !== null ? `Desde ${formatoPrecio(precio)}` : 'Precio a consultar'}
+        </span>
+        {estado.tono !== 'desconocido' && (
+          <span
+            className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
+              estado.tono === 'abierto' ? 'text-success' : 'text-ink-muted'
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`h-1.5 w-1.5 rounded-full ${
+                estado.tono === 'abierto' ? 'bg-success' : 'bg-ink-muted/60'
+              }`}
+            />
+            {estado.etiqueta}
+          </span>
+        )}
+      </div>
+
+      {estado.detalle && <p className="mt-0.5 text-right text-[11px] text-ink-muted">{estado.detalle}</p>}
+
+      {salon.locationPrecision === 'referencia_de_directorio' && (
+        <p className="mt-1 text-[11px] text-ink-muted">Ubicación referencial del directorio.</p>
+      )}
+
+      <div className="mt-3 flex items-center gap-1.5">
         <button
           type="button"
           onClick={() => onVerDetalles(salon)}
-          className="flex-1 rounded-md bg-wine px-3 py-2 text-label-md font-semibold text-on-primary transition-colors hover:bg-wine-deep"
+          className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-3 text-label-md font-semibold text-primary-foreground transition-colors hover:bg-primary-hover md:h-10"
         >
-          Ver detalles completos
+          Ver detalles
         </button>
+
+        {contacto && (
+          <a
+            href={contacto}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-ink-soft transition-colors hover:border-line-strong hover:bg-surface-muted hover:text-ink md:h-10 md:w-10"
+            aria-label={`Contactar con ${salon.name}`}
+            title="Contactar"
+          >
+            <Icon name={salon.whatsappUrl ? 'chat' : 'call'} size={18} />
+          </a>
+        )}
+
         <a
           href={enlaceRuta(salon.latitude as number, salon.longitude as number)}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex h-9 w-9 items-center justify-center rounded-md border border-wine-soft text-wine transition-colors hover:bg-wine-soft/60"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-ink-soft transition-colors hover:border-line-strong hover:bg-surface-muted hover:text-ink md:h-10 md:w-10"
           aria-label={`Cómo llegar a ${salon.name} en Google Maps`}
           title="Cómo llegar"
         >

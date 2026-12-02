@@ -37,18 +37,6 @@ export function iniciales(nombre: string): string {
   return (palabras[0][0] + palabras[1][0]).toUpperCase();
 }
 
-/** Enlace de llamada seguro: solo si el teléfono tiene dígitos. */
-export function enlaceTel(telefono: string | null): string | null {
-  if (!telefono) return null;
-  const limpio = telefono.replace(/[^\d+]/g, '');
-  return limpio.replace(/\D/g, '').length >= 6 ? `tel:${limpio}` : null;
-}
-
-/** Ruta en Google Maps usando las coordenadas reales. */
-export function enlaceRuta(lat: number, lng: number): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
-}
-
 /** Fecha legible: "12 de noviembre de 2026" */
 export function formatoFecha(iso: string | null): string | null {
   if (!iso) return null;

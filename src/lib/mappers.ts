@@ -7,6 +7,13 @@ import type {
   ServiceRow,
   SourceRow,
 } from '@/types/domain';
+import {
+  enlaceTel,
+  urlContactoSegura,
+  urlFuenteSegura,
+  urlMapaSegura,
+  urlWhatsAppSegura,
+} from '@/lib/url';
 
 function coordenadaValida(lat: number | null, lng: number | null): boolean {
   return (
@@ -65,10 +72,10 @@ export function construirSalones(
       serviceMode: (fila.service_mode as ServiceModeValue | null) ?? null,
       area: fila.listed_area,
       address: fila.address,
-      mapUrl: fila.map_url,
+      mapUrl: urlMapaSegura(fila.map_url),
       phone: fila.phone,
-      whatsappUrl: fila.whatsapp_url,
-      contactUrl: fila.contact_url,
+      whatsappUrl: urlWhatsAppSegura(fila.whatsapp_url),
+      contactUrl: urlContactoSegura(fila.contact_url),
       listedHours: fila.listed_hours,
       notes: fila.notes,
       latitude: fila.latitude,
@@ -78,7 +85,9 @@ export function construirSalones(
       lowestAdvertisedPricePen: fila.lowest_advertised_price_pen,
       hasMap: coordenadaValida(fila.latitude, fila.longitude),
       services: (serviciosPorSalon.get(fila.id) ?? []).sort((a, b) => a.name.localeCompare(b.name, 'es')),
-      sources: fuentesPorSalon.get(fila.id) ?? [],
+      sources: (fuentesPorSalon.get(fila.id) ?? [])
+        .map(urlFuenteSegura)
+        .filter((url): url is string => url !== null),
     });
   }
 
@@ -108,10 +117,11 @@ export function textoBuscable(salon: Salon): string {
     .join(' ');
 }
 
-/** Enlace de contacto preferente: WhatsApp → teléfono → contacto genérico. */
+/** Enlace de contacto preferente: WhatsApp → contacto genérico → teléfono. */
 export function enlaceContacto(salon: Salon): string | null {
-  if (salon.whatsappUrl) return salon.whatsappUrl;
-  if (salon.contactUrl) return salon.contactUrl;
-  if (salon.phone) return `tel:${salon.phone.replace(/[^\d+]/g, '')}`;
-  return null;
+  return (
+    urlWhatsAppSegura(salon.whatsappUrl) ??
+    urlContactoSegura(salon.contactUrl) ??
+    enlaceTel(salon.phone)
+  );
 }

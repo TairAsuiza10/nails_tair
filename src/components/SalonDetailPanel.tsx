@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import { Icon } from '@/components/Icon';
 import { SalonThumb } from '@/components/SalonThumb';
 import { estadoLegible, evaluarHorario, type AhoraLima } from '@/lib/horario';
-import { enlaceRuta, enlaceTel, formatoFecha, formatoPrecio } from '@/lib/format';
+import { formatoFecha, formatoPrecio } from '@/lib/format';
+import { enlaceRuta, enlaceTel, urlFuenteSegura, urlMapaSegura, urlWhatsAppSegura } from '@/lib/url';
 import { precioDesde } from '@/lib/mappers';
 import type { Salon, SalonService } from '@/types/domain';
 
@@ -79,6 +80,12 @@ export function SalonDetailPanel({ salon, ahora, onCerrar }: SalonDetailPanelPro
   const estado = estadoLegible(evaluarHorario(salon.listedHours, ahora));
   const precio = precioDesde(salon);
   const tel = enlaceTel(salon.phone);
+  const whatsapp = urlWhatsAppSegura(salon.whatsappUrl);
+  const mapa = urlMapaSegura(salon.mapUrl);
+  const ruta = enlaceRuta(salon.latitude, salon.longitude);
+  const fuentes = salon.sources
+    .map(urlFuenteSegura)
+    .filter((url): url is string => url !== null);
   const consultado = formatoFecha(salon.sourceCheckedOn);
   const modo = modalidad(salon.serviceMode);
 
@@ -273,9 +280,9 @@ export function SalonDetailPanel({ salon, ahora, onCerrar }: SalonDetailPanelPro
             </h3>
 
             <div className="mt-2 flex flex-wrap gap-2">
-              {salon.whatsappUrl && (
+              {whatsapp && (
                 <a
-                  href={salon.whatsappUrl}
+                  href={whatsapp}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-label-lg font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
@@ -293,9 +300,9 @@ export function SalonDetailPanel({ salon, ahora, onCerrar }: SalonDetailPanelPro
                   Llamar
                 </a>
               )}
-              {salon.hasMap && (
+              {salon.hasMap && ruta && (
                 <a
-                  href={enlaceRuta(salon.latitude as number, salon.longitude as number)}
+                  href={ruta}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border border-line-strong px-3 text-label-md font-semibold text-ink transition-colors hover:bg-surface-muted"
@@ -304,9 +311,9 @@ export function SalonDetailPanel({ salon, ahora, onCerrar }: SalonDetailPanelPro
                   Cómo llegar
                 </a>
               )}
-              {!salon.hasMap && salon.mapUrl && (
+              {!salon.hasMap && mapa && (
                 <a
-                  href={salon.mapUrl}
+                  href={mapa}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border border-line-strong px-3 text-label-md font-semibold text-ink transition-colors hover:bg-surface-muted"
@@ -319,14 +326,14 @@ export function SalonDetailPanel({ salon, ahora, onCerrar }: SalonDetailPanelPro
           </section>
         </div>
 
-        {(consultado || salon.sources.length > 0) && (
+        {(consultado || fuentes.length > 0) && (
           <footer className="px-4 pb-6">
             <div className="border-t border-line pt-3 text-[11.5px] leading-relaxed text-ink-muted">
               {consultado && <p>Información consultada el {consultado}.</p>}
-              {salon.sources.length > 0 && (
+              {fuentes.length > 0 && (
                 <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                  <span>Fuente{salon.sources.length > 1 ? 's' : ''}:</span>
-                  {salon.sources.slice(0, 3).map((url) => (
+                  <span>Fuente{fuentes.length > 1 ? 's' : ''}:</span>
+                  {fuentes.slice(0, 3).map((url) => (
                     <a
                       key={url}
                       href={url}

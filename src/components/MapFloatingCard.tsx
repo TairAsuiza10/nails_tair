@@ -1,6 +1,7 @@
 import { Icon } from '@/components/Icon';
 import { estadoLegible, evaluarHorario, type AhoraLima } from '@/lib/horario';
-import { enlaceRuta, formatoPrecio } from '@/lib/format';
+import { formatoPrecio } from '@/lib/format';
+import { enlaceRuta, urlWhatsAppSegura } from '@/lib/url';
 import { enlaceContacto, precioDesde } from '@/lib/mappers';
 import type { Salon } from '@/types/domain';
 
@@ -15,6 +16,8 @@ export function MapFloatingCard({ salon, ahora, onCerrar, onVerDetalles }: MapFl
   const precio = precioDesde(salon);
   const estado = estadoLegible(evaluarHorario(salon.listedHours, ahora));
   const contacto = enlaceContacto(salon);
+  const whatsapp = urlWhatsAppSegura(salon.whatsappUrl);
+  const ruta = enlaceRuta(salon.latitude, salon.longitude);
   const servicios = salon.services.slice(0, 2);
 
   return (
@@ -106,20 +109,22 @@ export function MapFloatingCard({ salon, ahora, onCerrar, onVerDetalles }: MapFl
             aria-label={`Contactar con ${salon.name}`}
             title="Contactar"
           >
-            <Icon name={salon.whatsappUrl ? 'chat' : 'call'} size={18} />
+            <Icon name={whatsapp ? 'chat' : 'call'} size={18} />
           </a>
         )}
 
-        <a
-          href={enlaceRuta(salon.latitude as number, salon.longitude as number)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-ink-soft transition-colors hover:border-line-strong hover:bg-surface-muted hover:text-ink md:h-10 md:w-10"
-          aria-label={`Cómo llegar a ${salon.name} en Google Maps`}
-          title="Cómo llegar"
-        >
-          <Icon name="directions" size={18} />
-        </a>
+        {ruta && (
+          <a
+            href={ruta}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-ink-soft transition-colors hover:border-line-strong hover:bg-surface-muted hover:text-ink md:h-10 md:w-10"
+            aria-label={`Cómo llegar a ${salon.name} en Google Maps`}
+            title="Cómo llegar"
+          >
+            <Icon name="directions" size={18} />
+          </a>
+        )}
       </div>
     </div>
   );

@@ -2,7 +2,8 @@ import type { MouseEvent as ReactMouseEvent } from 'react';
 import { Icon } from '@/components/Icon';
 import { SalonThumb } from '@/components/SalonThumb';
 import { estadoLegible, evaluarHorario, type AhoraLima } from '@/lib/horario';
-import { enlaceRuta, formatoPrecio } from '@/lib/format';
+import { formatoPrecio } from '@/lib/format';
+import { enlaceRuta } from '@/lib/url';
 import { enlaceContacto, precioDesde } from '@/lib/mappers';
 import type { Salon } from '@/types/domain';
 
@@ -26,6 +27,7 @@ export function SalonCard({
   const precio = precioDesde(salon);
   const estado = estadoLegible(evaluarHorario(salon.listedHours, ahora));
   const contacto = enlaceContacto(salon);
+  const ruta = enlaceRuta(salon.latitude, salon.longitude);
   const servicios = salon.services.slice(0, 2);
   const restantes = salon.services.length - servicios.length;
 
@@ -133,9 +135,9 @@ export function SalonCard({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
-          {salon.hasMap && (
+          {salon.hasMap && ruta && (
             <a
-              href={enlaceRuta(salon.latitude as number, salon.longitude as number)}
+              href={ruta}
               target="_blank"
               rel="noopener noreferrer"
               className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-ink-soft transition-colors hover:border-line-strong hover:bg-surface-muted hover:text-ink md:h-9 md:w-9"

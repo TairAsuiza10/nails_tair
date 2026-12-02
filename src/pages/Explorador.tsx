@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
 import { Header } from '@/components/Header';
+import { SearchBar } from '@/components/SearchBar';
 import { FilterChips } from '@/components/FilterChips';
 import { AdvancedFilters } from '@/components/AdvancedFilters';
 import { SalonList } from '@/components/SalonList';
 import { MapFloatingCard } from '@/components/MapFloatingCard';
 import { SalonDetailPanel } from '@/components/SalonDetailPanel';
 import { ConnectionFooter } from '@/components/ConnectionFooter';
+import { MobileBottomSheet, type EstadoHoja } from '@/components/MobileBottomSheet';
 import { Icon } from '@/components/Icon';
 import { useSalones } from '@/hooks/useSalones';
 import { useFiltros } from '@/hooks/useFiltros';
 import { useAhora } from '@/hooks/useAhora';
+import { useEsEscritorio } from '@/hooks/useMediaQuery';
 import type { Salon } from '@/types/domain';
 
 // Leaflet solo se descarga cuando hace falta pintar el mapa.
@@ -21,11 +24,13 @@ export default function Explorador() {
   const { salones, estado, error, actualizadoEn, recargar } = useSalones();
   const filtros = useFiltros(salones);
   const ahora = useAhora();
+  const esEscritorio = useEsEscritorio();
 
   const [activoId, setActivoId] = useState<string | null>(null);
   const [resaltadoId, setResaltadoId] = useState<string | null>(null);
   const [detalle, setDetalle] = useState<Salon | null>(null);
   const [avanzadosAbiertos, setAvanzadosAbiertos] = useState(false);
+  const [estadoHoja, setEstadoHoja] = useState<EstadoHoja>('contraido');
   const contenedorLista = useRef<HTMLDivElement>(null);
 
   const totales = useMemo(() => {
@@ -58,17 +63,26 @@ export default function Explorador() {
     return () => window.removeEventListener('keydown', alPresionar);
   }, [detalle]);
 
-  const seleccionarDesdeMapa = useCallback((salon: Salon) => {
-    if (!salon.hasMap) {
-      setDetalle(salon);
-      return;
-    }
-    setActivoId(salon.id);
-    setResaltadoId(null);
+  const seleccionarDesdeMapa = useCallback(
+    (salon: Salon) => {
+      if (!salon.hasMap) {
+        setDetalle(salon);
+        return;
+      }
+      setActivoId(salon.id);
+      setResaltadoId(null);
 
-    const tarjeta = document.getElementById(`salon-${salon.id}`);
-    tarjeta?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }, []);
+      // En móvil la hoja se contrae para dejar ver el marcador y la vista previa.
+      setEstadoHoja('contraido');
+
+      if (esEscritorio) {
+        document
+          .getElementById(`salon-${salon.id}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    },
+    [esEscritorio],
+  );
 
   const verDetalles = useCallback((salon: Salon) => {
     setDetalle(salon);
@@ -80,10 +94,21 @@ export default function Explorador() {
     setDetalle(null);
     if (!id) return;
     window.requestAnimationFrame(() => {
-      document
-        .getElementById(`salon-${id}`)
-        ?.querySelector<HTMLButtonElement>('button[aria-label^="Ver detalles"]')
-        ?.focus();
+      const tarjeta = document.getElementById(`salon-${id}`);
+      const listaMovil = document.getElementById('lista-movil');
+      const listaOculta = listaMovil instanceof HTMLElement && listaMovil.hidden;
+
+      if (listaOculta) {
+        // En móvil, si la hoja está contraída la tarjeta no es visible:
+        // devolvemos el foco al control que permite abrir el listado.
+        document
+          .getElementById('hoja-movil')
+          ?.querySelector<HTMLButtonElement>('button[aria-controls="lista-movil"]')
+          ?.focus();
+        return;
+      }
+
+      tarjeta?.querySelector<HTMLButtonElement>('button[aria-label^="Ver detalles"]')?.focus();
     });
   }, [detalle]);
 
@@ -92,54 +117,48 @@ export default function Explorador() {
     (filtros.avanzados.servicios.length > 0 ? 1 : 0) +
     (filtros.avanzados.abiertoAhora ? 1 : 0);
 
+  const mostrarVistaPrevia =
+    !detalle && salonSeleccionado !== null && salonSeleccionado.hasMap && (esEscritorio || estadoHoja === 'contraido');
+
+  const listado = (
+    <SalonList
+      estado={estado}
+      error={error}
+      resultados={filtros.resultados}
+      activoId={activoId}
+      ahora={ahora}
+      hayFiltros={filtros.hayFiltrosActivos}
+      onResaltar={(salon) => {
+        if (salon.hasMap) setResaltadoId(salon.id);
+      }}
+      onSeleccionar={seleccionarDesdeMapa}
+      onVerDetalles={verDetalles}
+      onReintentar={recargar}
+      onQuitarFiltros={filtros.limpiarTodo}
+    />
+  );
+
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-canvas">
       <Header consulta={filtros.consulta} onConsulta={filtros.setConsulta} />
 
-      <div className="flex min-h-0 flex-1">
-        <aside
-          aria-label="Listado de salones"
-          className="relative hidden w-[38%] min-w-[360px] max-w-[460px] shrink-0 flex-col border-r border-outline-variant/30 bg-surface-container-low md:flex"
-        >
-          <div className="shrink-0 border-b border-wine-soft/70 px-4 pb-3 pt-4">
-            <p className="flex items-center gap-2 text-label-sm uppercase tracking-[0.16em] text-on-surface-variant">
-              <span aria-hidden="true" className="h-px w-5 bg-berry" />
-              Beauty &amp; Discovery Platform
-            </p>
-            <h1 className="mt-1.5 text-headline-sm text-on-surface">Encuentra tu próximo salón</h1>
-            <p className="mt-0.5 text-body-sm text-on-surface-variant">
-              Salones de uñas, pedicure y cuidado de manos y pies en Iquitos
-            </p>
-
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              {estado === 'listo' ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-wine-soft/60 px-2.5 py-1 text-label-sm font-semibold text-wine">
-                  <Icon name="storefront" size={14} />
-                  {totales.total} salones · {totales.enMapa} en el mapa
-                </span>
-              ) : (
-                <span
-                  aria-hidden="true"
-                  className={`h-[22px] animate-pulse rounded-full bg-wine-soft/60 ${estado === 'error' ? 'w-[132px] opacity-40' : 'w-[132px]'}`}
-                />
-              )}
-              {filtros.hayFiltrosActivos && estado === 'listo' && (
-                <span role="status" aria-live="polite" className="text-label-sm text-on-surface-variant">
-                  {filtros.resultados.length} resultados
-                </span>
-              )}
-            </div>
-
-            <div className="mt-3">
-              <FilterChips
-                chip={filtros.chip}
-                onChip={filtros.setChip}
-                avanzadosAbiertos={avanzadosAbiertos}
-                onToggleAvanzados={() => setAvanzadosAbiertos((valor) => !valor)}
-                cantidadAvanzados={cantidadAvanzados}
-              />
-            </div>
-
+      {/* Móvil: buscador y filtros siempre visibles bajo el encabezado */}
+      {!esEscritorio && (
+        <div className="shrink-0 border-b border-line/70 bg-canvas/95 md:hidden">
+          <div className="px-4 pb-1.5 pt-2.5">
+            <SearchBar id="busqueda-movil" consulta={filtros.consulta} onConsulta={filtros.setConsulta} compacto />
+          </div>
+          <div className="px-4 pb-2">
+            <FilterChips
+              chip={filtros.chip}
+              onChip={filtros.setChip}
+              avanzadosAbiertos={avanzadosAbiertos}
+              onToggleAvanzados={() => setAvanzadosAbiertos((valor) => !valor)}
+              cantidadAvanzados={cantidadAvanzados}
+              variante="barra"
+            />
+          </div>
+          <div className="max-h-[52dvh] overflow-y-auto scroll-fino px-4 pb-2">
             <AdvancedFilters
               abierto={avanzadosAbiertos}
               filtros={filtros.avanzados}
@@ -150,49 +169,112 @@ export default function Explorador() {
               onLimpiar={filtros.limpiarAvanzados}
             />
           </div>
+        </div>
+      )}
 
-          <div
-            ref={contenedorLista}
-            onMouseLeave={() => setResaltadoId(null)}
-            className="flex-1 overflow-y-auto px-4 py-3"
+      <div className="flex min-h-0 flex-1">
+        {esEscritorio && (
+          <aside
+            aria-label="Listado de establecimientos"
+            className="relative flex w-[40%] min-w-[380px] max-w-[500px] shrink-0 flex-col border-r border-line bg-canvas lg:w-[38%]"
           >
-            {totales.sinMapa > 0 && estado === 'listo' && (
-              <div className="mb-3 flex items-start gap-2 rounded-md border border-wine-soft/70 bg-surface-container-low/70 px-3 py-2 text-body-sm text-on-surface-variant">
-                <Icon name="location_off" size={16} className="mt-0.5 shrink-0 text-outline" />
-                <p>
-                  <span className="font-semibold text-on-surface">{totales.sinMapa} salones</span> aún no
-                  tienen ubicación en el mapa. Puedes verlos y contactarlos desde esta lista.
-                </p>
+            <div className="shrink-0 px-4 pb-3 pt-4">
+              <p className="flex items-center gap-2 text-label-sm uppercase tracking-[0.16em] text-ink-muted">
+                <span aria-hidden="true" className="h-px w-5 bg-accent" />
+                Beauty &amp; Discovery
+              </p>
+              <h1 className="mt-2 font-display text-[26px] leading-[1.15] tracking-[-0.01em] text-plum">
+                Encuentra tu próximo salón
+              </h1>
+              <p className="mt-1 text-body-sm leading-relaxed text-ink-soft">
+                Pedicure y cuidado de manos y pies en Iquitos, con servicios y precios reales.
+              </p>
+
+              <div className="mt-3 flex items-center justify-between gap-2">
+                {estado === 'listo' ? (
+                  <p className="flex min-w-0 items-center gap-1.5 text-[12px] font-semibold text-ink-soft">
+                    <Icon name="storefront" size={15} className="shrink-0 text-accent" />
+                    <span className="truncate">
+                      {totales.total} establecimientos
+                      <span className="font-normal text-ink-muted"> · {totales.enMapa} en el mapa</span>
+                    </span>
+                  </p>
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className={`h-[18px] animate-pulse rounded-full bg-surface-sunken ${
+                      estado === 'error' ? 'w-[132px] opacity-40' : 'w-[132px]'
+                    }`}
+                  />
+                )}
+
+                {filtros.hayFiltrosActivos && estado === 'listo' && (
+                  <button
+                    type="button"
+                    onClick={filtros.limpiarTodo}
+                    className="shrink-0 text-[11.5px] font-semibold text-ink-soft underline decoration-line-strong underline-offset-2 transition-colors hover:text-primary"
+                  >
+                    Limpiar
+                  </button>
+                )}
               </div>
-            )}
 
-            <SalonList
-              estado={estado}
-              error={error}
-              resultados={filtros.resultados}
-              activoId={activoId}
-              ahora={ahora}
-              hayFiltros={filtros.hayFiltrosActivos}
-              onResaltar={(salon) => {
-                if (salon.hasMap) setResaltadoId(salon.id);
-              }}
-              onSeleccionar={seleccionarDesdeMapa}
-              onVerDetalles={verDetalles}
-              onReintentar={recargar}
-              onQuitarFiltros={filtros.limpiarTodo}
-            />
-          </div>
+              <p
+                role="status"
+                aria-live="polite"
+                className={`mt-0.5 text-[11.5px] ${filtros.hayFiltrosActivos && estado === 'listo' ? 'text-ink-muted' : 'sr-only'}`}
+              >
+                {filtros.resultados.length} resultados coinciden con tu búsqueda
+              </p>
 
-          <ConnectionFooter estado={estado} actualizadoEn={actualizadoEn} total={totales.total} />
+              <div className="mt-2.5">
+                <FilterChips
+                  chip={filtros.chip}
+                  onChip={filtros.setChip}
+                  avanzadosAbiertos={avanzadosAbiertos}
+                  onToggleAvanzados={() => setAvanzadosAbiertos((valor) => !valor)}
+                  cantidadAvanzados={cantidadAvanzados}
+                />
+              </div>
 
-          {detalle && <SalonDetailPanel salon={detalle} ahora={ahora} onCerrar={cerrarDetalle} />}
-        </aside>
+              <AdvancedFilters
+                abierto={avanzadosAbiertos}
+                filtros={filtros.avanzados}
+                rangoPrecio={filtros.rangoPrecio}
+                opcionesServicio={filtros.opcionesServicio}
+                totalConHorario={filtros.totalConHorario}
+                onCambio={filtros.setAvanzados}
+                onLimpiar={filtros.limpiarAvanzados}
+              />
+            </div>
 
-        <main className="relative min-w-0 flex-1" aria-label="Mapa de salones">
+            <div
+              ref={contenedorLista}
+              onMouseLeave={() => setResaltadoId(null)}
+              className="scroll-fino flex-1 overflow-y-auto px-4 pb-4 pt-1"
+            >
+              {totales.sinMapa > 0 && estado === 'listo' && (
+                <div className="mb-2.5 flex items-start gap-2 rounded-lg border border-line bg-surface-muted/60 px-3 py-2.5 text-[12px] leading-relaxed text-ink-soft">
+                  <Icon name="location_off" size={15} className="mt-0.5 shrink-0 text-ink-muted" />
+                  <p>
+                    <span className="font-semibold text-ink">{totales.sinMapa} establecimientos</span> aún no
+                    tienen ubicación en el mapa. Puedes verlos y contactarlos desde esta lista.
+                  </p>
+                </div>
+              )}
+
+              {listado}
+            </div>
+
+            <ConnectionFooter estado={estado} actualizadoEn={actualizadoEn} total={totales.total} />
+          </aside>
+        )}
+
+        <main className="relative min-w-0 flex-1" aria-label="Mapa de establecimientos">
           <Suspense
             fallback={
               <div
-                className="flex h-full w-full flex-col items-center justify-center gap-3 bg-surface-container-low"
+                className="flex h-full w-full flex-col items-center justify-center gap-3 bg-surface-muted"
                 role="status"
               >
                 <img
@@ -200,11 +282,9 @@ export default function Explorador() {
                   alt=""
                   width={300}
                   height={319}
-                  className="h-16 w-auto animate-pulse"
+                  className="h-10 w-auto animate-pulse opacity-70"
                 />
-                <p className="text-label-sm uppercase tracking-[0.16em] text-on-surface-variant">
-                  Beauty &amp; Discovery Platform
-                </p>
+                <p className="text-label-sm uppercase tracking-[0.16em] text-ink-muted">Cargando mapa</p>
                 <span className="sr-only">Cargando mapa…</span>
               </div>
             }
@@ -217,7 +297,7 @@ export default function Explorador() {
             />
           </Suspense>
 
-          {!detalle && salonSeleccionado && salonSeleccionado.hasMap && (
+          {mostrarVistaPrevia && (
             <MapFloatingCard
               salon={salonSeleccionado}
               ahora={ahora}
@@ -225,8 +305,38 @@ export default function Explorador() {
               onVerDetalles={verDetalles}
             />
           )}
+
+          {!esEscritorio && (
+            <MobileBottomSheet
+              estado={estadoHoja}
+              onEstado={setEstadoHoja}
+              total={totales.total}
+              visibles={filtros.resultados.length}
+              hayFiltros={filtros.hayFiltrosActivos}
+              salonActivo={salonActivo}
+            >
+              {filtros.hayFiltrosActivos && estado === 'listo' && (
+                <div className="mb-2.5 flex items-center justify-between gap-2 pt-1">
+                  <p className="text-[11.5px] font-medium text-ink-muted" role="status" aria-live="polite">
+                    {filtros.resultados.length} de {totales.total} resultados
+                  </p>
+                  <button
+                    type="button"
+                    onClick={filtros.limpiarTodo}
+                    className="text-[11.5px] font-semibold text-ink-soft underline decoration-line-strong underline-offset-2 hover:text-primary"
+                  >
+                    Limpiar filtros
+                  </button>
+                </div>
+              )}
+
+              <div className="pt-1">{listado}</div>
+            </MobileBottomSheet>
+          )}
         </main>
       </div>
+
+      {detalle && <SalonDetailPanel salon={detalle} ahora={ahora} onCerrar={cerrarDetalle} />}
     </div>
   );
 }

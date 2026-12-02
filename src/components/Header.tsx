@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/components/Icon';
+import { SearchBar } from '@/components/SearchBar';
 
 type HeaderProps = {
   consulta: string;
@@ -25,10 +26,10 @@ export function Header({ consulta, onConsulta }: HeaderProps) {
 
   return (
     <>
-      <header className="relative z-30 flex h-16 shrink-0 items-center gap-3 border-b border-wine-soft glass-panel px-4 lg:gap-4 lg:px-6">
+      <header className="relative z-30 flex h-14 shrink-0 items-center gap-3 border-b border-line/80 glass-panel px-4 md:h-[72px] md:gap-5 md:px-6">
         <Link
           to="/"
-          className="flex shrink-0 items-center rounded-md"
+          className="flex shrink-0 items-center rounded-lg py-1"
           aria-label="GLOWLY · Beauty & Discovery Platform · Ir al inicio"
         >
           <img
@@ -36,65 +37,47 @@ export function Header({ consulta, onConsulta }: HeaderProps) {
             alt="GLOWLY"
             width={692}
             height={219}
-            className="h-8 w-auto sm:h-9"
+            className="h-7 w-auto md:h-8"
           />
         </Link>
 
-        <span aria-hidden="true" className="hidden h-8 w-px bg-wine-soft lg:block" />
-        <p className="hidden shrink-0 text-label-md text-on-surface-variant lg:block">Iquitos, Perú</p>
+        <div className="ml-1 flex shrink-0 items-center gap-1 md:hidden" aria-label="Ciudad de cobertura: Iquitos, Loreto">
+          <Icon name="location_on" size={14} filled className="text-accent" />
+          <span className="text-[11.5px] font-semibold text-ink-soft">Iquitos</span>
+        </div>
 
-        <form
-          role="search"
-          className="mx-auto hidden w-full max-w-xl md:block"
-          onSubmit={(evento) => evento.preventDefault()}
-        >
-          <div className="flex items-center gap-2 rounded-full border border-outline-variant/50 bg-surface-container-low px-4 py-2 shadow-e1 transition-colors focus-within:border-berry focus-within:bg-surface-container-lowest">
-            <Icon name="search" size={20} className="text-outline" />
-            <label htmlFor="busqueda-salones" className="sr-only">
-              Buscar salones por nombre, zona, dirección o servicio
-            </label>
-            <input
-              id="busqueda-salones"
-              type="text"
-              value={consulta}
-              onChange={(evento) => onConsulta(evento.target.value)}
-              placeholder="¿Qué servicio estás buscando?"
-              autoComplete="off"
-              className="min-w-0 flex-1 border-none bg-transparent p-0 text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-0"
-            />
-            {consulta.length > 0 && (
-              <button
-                type="button"
-                onClick={() => onConsulta('')}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-outline transition-colors hover:bg-surface-container hover:text-on-surface"
-                aria-label="Limpiar búsqueda"
-              >
-                <Icon name="close" size={18} />
-              </button>
-            )}
-            <span aria-hidden="true" className="mx-1 h-5 w-px bg-outline-variant/60" />
-            <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-surface-container-lowest px-2.5 py-1 text-label-md text-wine shadow-e1">
-              <Icon name="location_on" size={16} filled />
-              Iquitos, Loreto
-            </span>
+        <div className="hidden min-w-0 flex-1 justify-center md:flex">
+          <div className="w-full max-w-[560px]">
+            <SearchBar id="busqueda-salones" consulta={consulta} onConsulta={onConsulta} />
           </div>
-        </form>
+        </div>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1">
+        <div
+          className="hidden shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3 py-2 lg:flex"
+          title="Ciudad de cobertura"
+          aria-label="Ciudad de cobertura: Iquitos, Loreto"
+        >
+          <Icon name="location_on" size={17} filled className="text-accent" />
+          <span className="text-label-md text-ink">Iquitos</span>
+          <span aria-hidden="true" className="h-3 w-px bg-line" />
+          <span className="text-label-sm font-semibold uppercase tracking-[0.08em] text-ink-muted">Loreto</span>
+        </div>
+
+        <div className="ml-auto flex shrink-0 items-center gap-1 md:gap-1.5">
           <button
             type="button"
             onClick={() => proximamente('Favoritos llegará próximamente')}
-            className="flex items-center gap-1.5 rounded-md px-2.5 py-2 text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-wine"
+            className="flex h-11 items-center gap-1.5 rounded-full px-2.5 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink md:h-10 xl:px-3"
             title="Favoritos (próximamente)"
           >
-            <Icon name="favorite" size={20} className="text-berry" />
-            <span className="hidden text-label-md lg:inline">Favoritos</span>
+            <Icon name="favorite" size={20} className="text-accent" />
+            <span className="hidden text-label-md xl:inline">Favoritos</span>
           </button>
 
           <button
             type="button"
             onClick={() => proximamente('El panel «Soy un negocio» llegará próximamente')}
-            className="hidden items-center rounded-full border border-wine px-4 py-2 text-label-md text-wine transition-colors hover:bg-wine-soft/50 lg:inline-flex"
+            className="hidden h-10 items-center rounded-full border border-line-strong px-4 text-label-md text-ink transition-colors hover:border-primary hover:bg-surface-muted md:inline-flex"
           >
             Soy un negocio
           </button>
@@ -102,7 +85,7 @@ export function Header({ consulta, onConsulta }: HeaderProps) {
           <button
             type="button"
             onClick={() => proximamente('Tu perfil llegará próximamente')}
-            className="ml-1 flex h-9 w-9 items-center justify-center rounded-full border border-wine-soft bg-surface-container text-wine transition-colors hover:bg-wine-soft/60"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-line-strong hover:bg-surface-muted md:h-10 md:w-10"
             aria-label="Perfil (próximamente)"
             title="Perfil (próximamente)"
           >
@@ -114,10 +97,11 @@ export function Header({ consulta, onConsulta }: HeaderProps) {
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-none fixed left-1/2 top-20 z-50 -translate-x-1/2"
+        className="pointer-events-none fixed left-1/2 top-[76px] z-[1300] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2"
       >
         {aviso && (
-          <div className="animate-sheet-up rounded-full bg-ink px-4 py-2 text-body-sm text-white shadow-e2">
+          <div className="animate-sheet-up flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-body-sm font-medium text-primary-foreground shadow-e3">
+            <Icon name="info" size={16} className="text-nude" />
             {aviso}
           </div>
         )}

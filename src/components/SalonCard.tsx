@@ -1,7 +1,8 @@
 import type { MouseEvent as ReactMouseEvent } from 'react';
 import { Icon } from '@/components/Icon';
+import { SalonThumb } from '@/components/SalonThumb';
 import { estadoLegible, evaluarHorario, type AhoraLima } from '@/lib/horario';
-import { enlaceRuta, formatoPrecio, iniciales } from '@/lib/format';
+import { enlaceRuta, formatoPrecio } from '@/lib/format';
 import { enlaceContacto, precioDesde } from '@/lib/mappers';
 import type { Salon } from '@/types/domain';
 
@@ -44,34 +45,29 @@ export function SalonCard({
       onMouseEnter={resaltar}
       onFocusCapture={resaltar}
       onClick={alHacerClic}
-      className={`rounded-lg border bg-canvas p-3.5 shadow-e1 transition-all duration-200 ${
+      className={`group rounded-xl border bg-surface p-3.5 transition-all duration-200 ${
         activo
-          ? 'border-rose ring-2 ring-rose/40'
-          : 'border-wine-soft hover:border-rose/60 hover:shadow-e2'
+          ? 'border-primary/70 bg-selected shadow-e2 ring-2 ring-primary/10'
+          : 'border-line hover:border-line-strong hover:shadow-e2'
       } ${salon.hasMap ? 'cursor-pointer' : 'border-dashed'}`}
     >
-      <div className="flex gap-3.5">
-        <div className="relative h-[88px] w-[88px] shrink-0 overflow-hidden rounded-md bg-gradient-to-br from-wine-soft to-rose-wash">
-          <span className="absolute inset-0 flex items-center justify-center font-display text-[26px] font-semibold text-wine/85">
-            {iniciales(salon.name)}
-          </span>
-          <span className="absolute bottom-0 left-0 right-0 flex items-center justify-center gap-1 bg-wine/85 py-0.5 text-[9px] font-semibold uppercase tracking-[0.06em] text-on-primary">
-            {salon.hasMap ? 'En mapa' : 'Sin mapa'}
-          </span>
-        </div>
+      <div className="flex gap-3">
+        <SalonThumb nombre={salon.name} className="h-[78px] w-[78px]" />
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <h3
-              id={`salon-nombre-${salon.id}`}
-              className="text-[16px] font-bold leading-tight text-on-surface transition-colors group-hover:text-wine"
-            >
-              {salon.name}
-            </h3>
-          </div>
+          <h3
+            id={`salon-nombre-${salon.id}`}
+            className="line-clamp-2 text-[15.5px] font-bold leading-snug tracking-[-0.01em] text-ink transition-colors group-hover:text-primary"
+          >
+            {salon.name}
+          </h3>
 
-          <p className="mt-0.5 flex items-start gap-1 text-body-sm text-on-surface-variant">
-            <Icon name={salon.hasMap ? 'location_on' : 'location_off'} size={14} className="mt-0.5 shrink-0 text-outline" />
+          <p className="mt-1 flex items-start gap-1 text-body-sm text-ink-soft">
+            <Icon
+              name={salon.hasMap ? 'location_on' : 'location_off'}
+              size={14}
+              className="mt-[2px] shrink-0 text-ink-muted"
+            />
             <span className="line-clamp-2">{salon.address ?? salon.area ?? 'Dirección por confirmar'}</span>
           </p>
 
@@ -79,49 +75,74 @@ export function SalonCard({
             {servicios.map((servicio) => (
               <span
                 key={servicio.name}
-                className="max-w-full truncate rounded bg-surface-container px-2 py-0.5 text-[11px] font-medium text-on-surface-variant"
+                className="max-w-full truncate rounded-md bg-surface-muted px-2 py-[3px] text-[11px] font-medium text-ink-soft ring-1 ring-inset ring-line/70"
               >
                 {servicio.name}
               </span>
             ))}
             {restantes > 0 && (
-              <span className="rounded bg-surface-container px-2 py-0.5 text-[11px] font-medium text-on-surface-variant">
+              <span className="rounded-md bg-surface-muted px-2 py-[3px] text-[11px] font-semibold text-ink-muted ring-1 ring-inset ring-line/70">
                 +{restantes}
               </span>
             )}
           </div>
 
-          {estado.tono !== 'desconocido' && (
-            <p className="mt-1.5 flex items-center gap-1 text-[11px] font-semibold">
-              <span
-                aria-hidden="true"
-                className={`h-1.5 w-1.5 rounded-full ${estado.tono === 'abierto' ? 'bg-emerald' : 'bg-outline'}`}
-              />
-              <span className={estado.tono === 'abierto' ? 'text-emerald' : 'text-on-surface-variant'}>
-                {estado.etiqueta}
-                {estado.detalle ? ` · ${estado.detalle}` : ''}
-              </span>
-            </p>
-          )}
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] font-medium">
+            <span className={`inline-flex items-center gap-1 ${salon.hasMap ? 'text-ink-soft' : 'text-ink-muted'}`}>
+              <Icon name={salon.hasMap ? 'map' : 'location_off'} size={13} />
+              {salon.hasMap ? 'En el mapa' : 'Sin ubicación'}
+            </span>
+
+            {estado.tono !== 'desconocido' && (
+              <>
+                <span aria-hidden="true" className="h-[3px] w-[3px] rounded-full bg-line-strong" />
+                <span
+                  className={`inline-flex items-center gap-1 ${
+                    estado.tono === 'abierto' ? 'text-success' : 'text-ink-muted'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      estado.tono === 'abierto' ? 'bg-success' : 'bg-ink-muted/60'
+                    }`}
+                  />
+                  {estado.etiqueta}
+                  {estado.detalle ? (
+                    <span className="font-normal text-ink-muted">· {estado.detalle}</span>
+                  ) : null}
+                </span>
+              </>
+            )}
+          </p>
         </div>
       </div>
 
-      <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-wine-soft/70 pt-2.5">
-        <span className={`text-label-md ${precio !== null ? 'font-semibold text-wine' : 'italic text-on-surface-variant'}`}>
-          {precio !== null ? `Desde ${formatoPrecio(precio)}` : 'Precio a consultar'}
-        </span>
+      <div className="mt-3 flex items-end justify-between gap-2 border-t border-line/80 pt-3">
+        <div className="min-w-0">
+          {precio !== null ? (
+            <>
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
+                Desde
+              </span>
+              <span className="block text-[15px] font-bold leading-tight text-ink">{formatoPrecio(precio)}</span>
+            </>
+          ) : (
+            <span className="text-body-sm italic text-ink-muted">Precio a consultar</span>
+          )}
+        </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           {salon.hasMap && (
             <a
               href={enlaceRuta(salon.latitude as number, salon.longitude as number)}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-9 w-9 items-center justify-center rounded-md border border-wine-soft text-wine transition-colors hover:bg-wine-soft/60"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-ink-soft transition-colors hover:border-line-strong hover:bg-surface-muted hover:text-ink md:h-9 md:w-9"
               aria-label={`Cómo llegar a ${salon.name} en Google Maps`}
               title="Cómo llegar"
             >
-              <Icon name="directions" size={18} />
+              <Icon name="directions" size={17} />
             </a>
           )}
 
@@ -130,7 +151,7 @@ export function SalonCard({
               href={contacto}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-md bg-surface-container px-3 py-1.5 text-label-md font-medium text-on-surface transition-colors hover:bg-surface-container-high"
+              className="flex h-11 items-center rounded-full border border-line px-3.5 text-label-md font-semibold text-ink-soft transition-colors hover:border-line-strong hover:bg-surface-muted hover:text-ink md:h-9"
               aria-label={`Contactar con ${salon.name}`}
             >
               Contactar
@@ -140,7 +161,7 @@ export function SalonCard({
           <button
             type="button"
             onClick={() => onVerDetalles(salon)}
-            className="rounded-md bg-wine px-3 py-1.5 text-label-md font-semibold text-on-primary transition-colors hover:bg-wine-deep"
+            className="flex h-11 items-center rounded-full bg-primary px-4 text-label-md font-semibold text-primary-foreground transition-colors hover:bg-primary-hover md:h-9 md:px-3.5"
             aria-label={`Ver detalles de ${salon.name}`}
           >
             Ver detalles

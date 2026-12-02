@@ -21,14 +21,15 @@ function crearIcono(salon: Salon, activo: boolean): L.DivIcon {
   const precio = precioDesde(salon);
   const tienePrecio = precio !== null;
 
-  const ancho = tienePrecio ? 72 : 48;
-  const alto = tienePrecio ? 78 : 56;
+  const ancho = tienePrecio ? 80 : 40;
+  const alto = tienePrecio ? 67 : 46;
+  const isotipo = activo ? '/brand/glowly-isotipo-dark.png' : '/brand/glowly-isotipo.png';
 
   const html = `
     <div class="bf-pin${activo ? ' is-active' : ''}">
       ${activo ? '<span class="bf-pin__halo" aria-hidden="true"></span>' : ''}
       ${tienePrecio ? `<span class="bf-pin__price" aria-hidden="true">${formatoPrecioCorto(precio)}</span>` : ''}
-      <span class="bf-pin__body" aria-hidden="true"><img class="bf-pin__logo" src="/brand/glowly-isotipo-dark.png" alt="" width="300" height="319" /></span>
+      <span class="bf-pin__body" aria-hidden="true"><img class="bf-pin__logo" src="${isotipo}" alt="" width="300" height="319" /></span>
       <span class="bf-pin__tail" aria-hidden="true"></span>
     </div>
   `;
@@ -142,8 +143,11 @@ export function SalonMap({ salones, activo, enfocar, onSeleccionar }: SalonMapPr
     );
   };
 
+  const botonControl =
+    'flex h-11 w-11 items-center justify-center text-ink transition-colors hover:bg-surface-muted md:h-10 md:w-10';
+
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full w-full" role="region" aria-label="Mapa interactivo de establecimientos">
       <MapContainer
         ref={mapaRef}
         center={CENTRO_IQUITOS}
@@ -186,25 +190,25 @@ export function SalonMap({ salones, activo, enfocar, onSeleccionar }: SalonMapPr
         )}
       </MapContainer>
 
-      {/* Velo claro que suaviza el ruido de las calles hacia la paleta del diseño */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[350] bg-canvas/[0.18] mix-blend-screen" />
+      {/* Velo muy sutil que armoniza el ruido de las calles con la paleta */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[350] bg-canvas/[0.12] mix-blend-screen" />
 
-      <div className="absolute right-4 top-4 z-[1000] flex flex-col gap-2">
-        <div className="flex flex-col overflow-hidden rounded-md border border-outline-variant/40 bg-surface-container-lowest/95 shadow-e2 backdrop-blur">
+      <div className="absolute right-3 top-3 z-[1000] flex flex-col gap-2 md:right-4 md:top-4">
+        <div className="flex flex-col overflow-hidden rounded-xl border border-line/80 bg-surface/95 shadow-e2 backdrop-blur">
           <button
             type="button"
             onClick={() => mapaRef.current?.zoomIn()}
-            className="flex h-10 w-10 items-center justify-center text-wine transition-colors hover:bg-surface-container-low"
+            className={botonControl}
             aria-label="Acercar el mapa"
             title="Acercar"
           >
             <Icon name="add" size={20} />
           </button>
-          <span aria-hidden="true" className="h-px w-full bg-outline-variant/40" />
+          <span aria-hidden="true" className="h-px w-full bg-line/70" />
           <button
             type="button"
             onClick={() => mapaRef.current?.zoomOut()}
-            className="flex h-10 w-10 items-center justify-center text-wine transition-colors hover:bg-surface-container-low"
+            className={botonControl}
             aria-label="Alejar el mapa"
             title="Alejar"
           >
@@ -215,36 +219,44 @@ export function SalonMap({ salones, activo, enfocar, onSeleccionar }: SalonMapPr
         <button
           type="button"
           onClick={recentrar}
-          className="flex h-10 w-10 items-center justify-center rounded-md border border-outline-variant/40 bg-surface-container-lowest/95 text-wine shadow-e2 backdrop-blur transition-colors hover:bg-surface-container-low"
+          className={`${botonControl} rounded-xl border border-line/80 bg-surface/95 shadow-e2 backdrop-blur`}
           aria-label="Centrar en los salones de Iquitos"
           title="Recentrar en Iquitos"
         >
-          <Icon name="near_me" size={20} />
+          <Icon name="near_me" size={19} />
         </button>
 
         <button
           type="button"
           onClick={pedirUbicacion}
-          className="flex h-10 w-10 items-center justify-center rounded-md border border-outline-variant/40 bg-surface-container-lowest/95 text-wine shadow-e2 backdrop-blur transition-colors hover:bg-surface-container-low"
+          className={`${botonControl} rounded-xl border border-line/80 bg-surface/95 shadow-e2 backdrop-blur`}
           aria-label="Usar mi ubicación"
           title="Mi ubicación"
         >
-          <Icon name="my_location" size={20} />
+          <Icon name="my_location" size={19} />
         </button>
       </div>
 
       {avisoUbicacion && (
         <div
           role="status"
-          className="absolute left-4 top-4 z-[1000] max-w-[260px] rounded-md border border-wine-soft bg-surface-container-lowest/95 px-3 py-2 text-body-sm text-on-surface-variant shadow-e2 backdrop-blur"
+          className="absolute left-3 top-3 z-[1000] flex max-w-[280px] items-start gap-2 rounded-xl border border-line bg-surface/95 px-3 py-2.5 text-body-sm text-ink-soft shadow-e2 backdrop-blur md:left-4 md:top-4"
         >
-          {avisoUbicacion}
+          <span className="flex-1">{avisoUbicacion}</span>
+          <button
+            type="button"
+            onClick={() => setAvisoUbicacion(null)}
+            className="-mr-1 -mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+            aria-label="Cerrar aviso de ubicación"
+          >
+            <Icon name="close" size={14} />
+          </button>
         </div>
       )}
 
-      <div className="pointer-events-none absolute bottom-4 right-4 z-[900] hidden items-center gap-2 rounded-md border border-outline-variant/40 bg-surface-container-lowest/90 px-3 py-1.5 text-body-sm text-on-surface-variant shadow-e1 backdrop-blur sm:flex">
-        <Icon name="explore" size={16} className="text-wine" />
-        <span>{conMapa.length} salones en el mapa</span>
+      <div className="pointer-events-none absolute bottom-8 right-3 z-[900] hidden items-center gap-2 rounded-full border border-line/80 bg-surface/95 px-3 py-1.5 text-[11px] font-medium text-ink-soft shadow-e1 backdrop-blur md:flex">
+        <Icon name="explore" size={15} className="text-accent" />
+        <span>{conMapa.length} en el mapa</span>
       </div>
     </div>
   );
